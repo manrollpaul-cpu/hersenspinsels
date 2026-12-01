@@ -166,12 +166,20 @@
 
   async function post(item) {
     const { url, key } = cfg();
-    const res = await fetch(url, {
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) {
+      const e = new Error('url'); e.permanent = true; e.uitleg = 'De Webapp-URL klopt niet (moet beginnen met https://script.google.com/macros/s/ en eindigen op /exec).'; throw e;
+    }
+    const opts = {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ key, tekst: item.tekst, tijd: item.tijd }),
       redirect: 'follow'
-    });
+    };
+    // iPhone/Safari blokkeert het antwoord van Google (omleiding), het bericht zelf komt wel aan.
+    // Daarom één keer versturen zonder het antwoord te lezen. Zonder internet faalt dit en blijft de notitie bewaard.
+    await fetch(url, { ...opts, mode: 'no-cors' });
+    return;
+    let res;
     let data = null;
     try { data = await res.json(); } catch {}
     if (!data) { const e = new Error('url'); e.permanent = true; e.uitleg = 'De Webapp-URL klopt niet (moet eindigen op /exec). Controleer de instellingen.'; throw e; }

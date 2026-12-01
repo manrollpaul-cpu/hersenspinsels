@@ -1,5 +1,5 @@
 // Houdt de app beschikbaar zonder internet (de notities zelf staan in de wachtrij van de app).
-const CACHE = 'spinsels-v2';
+const CACHE = 'spinsels-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
