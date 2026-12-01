@@ -114,6 +114,7 @@
     <button class="btn primary" id="send">Versturen</button>
   </div>
   <div class="queue" id="queue" hidden></div>
+  <p class="hint" style="font-size:11px;opacity:.5">versie 4</p>
 </main>
 
 <dialog id="settings">
@@ -177,6 +178,9 @@
     };
     // iPhone/Safari blokkeert het antwoord van Google (omleiding), het bericht zelf komt wel aan.
     // Daarom één keer versturen zonder het antwoord te lezen. Zonder internet faalt dit en blijft de notitie bewaard.
+    if (navigator.onLine === false) throw new Error('offline');
+    const blob = new Blob([opts.body], { type: 'text/plain;charset=utf-8' });
+    if (navigator.sendBeacon && navigator.sendBeacon(url, blob)) return;
     await fetch(url, { ...opts, mode: 'no-cors' });
     return;
     let res;
