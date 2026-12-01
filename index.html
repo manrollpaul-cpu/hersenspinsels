@@ -174,9 +174,11 @@
     });
     let data = null;
     try { data = await res.json(); } catch {}
-    if (!res.ok || !data || !data.ok) {
-      const reden = data && data.fout ? data.fout : `HTTP ${res.status}`;
-      const e = new Error(reden); e.permanent = data && data.fout === 'sleutel'; throw e;
+    if (!data) { const e = new Error('url'); e.permanent = true; e.uitleg = 'De Webapp-URL klopt niet (moet eindigen op /exec). Controleer de instellingen.'; throw e; }
+    if (!data.ok) {
+      const e = new Error(data.fout || 'onbekend'); e.permanent = data.fout === 'sleutel';
+      e.uitleg = data.fout === 'sleutel' ? 'Sleutel klopt niet, controleer de instellingen.' : 'Versturen mislukt: ' + (data.fout || 'onbekend');
+      throw e;
     }
   }
 
@@ -187,7 +189,7 @@
     try {
       let q = queue();
       while (q.length) {
-        try { await post(q[0]); } catch (e) { if (e.permanent) setStatus('Sleutel klopt niet, controleer de instellingen.', 'err', true); break; }
+        try { await post(q[0]); } catch (e) { if (e.uitleg) setStatus(e.uitleg, 'err', true); break; }
         q = queue(); q.shift(); setQueue(q);
       }
       if (!queue().length) renderQueue();
@@ -207,8 +209,8 @@
       setStatus('Verstuurd naar je mail ✓', 'ok');
     } catch (e) {
       const q = queue(); q.push(item); setQueue(q);
-      if (e.permanent) setStatus('Sleutel klopt niet, controleer de instellingen. Notitie bewaard.', 'err', true);
-      else setStatus('Geen verbinding. Notitie bewaard, wordt later verstuurd.', 'err');
+      if (e.uitleg) setStatus(e.uitleg + ' Notitie bewaard.', 'err', true);
+      else setStatus('Geen verbinding (' + e.message + '). Notitie bewaard, wordt later verstuurd.', 'err', true);
     } finally { sendBtn.disabled = false; }
   }
 
